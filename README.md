@@ -63,6 +63,8 @@ in `01_quast/`, `02_typing/` and `03_annotation/`.
 | 17 | `56_global_scan.py` | aggregates the cached profiles into the 239-pair survey |
 | 18 | `57_inhouse_slv.py` | the same rule on this study's own ST23 isolates and their three single-locus variants |
 | 19 | `59_verify_novel_alleles.py` -> `61_check_a49_indel.py` | read-level support for the four inexact MLST allele calls, and the indel check for A49 |
+| 20 | `63_national_convergence.py` | the panel and re-weighted national estimate of convergence (an aerobactin locus with three or more acquired resistance genes) |
+| 21 | `62_mdh_frameshift.py` | the consequence of the A49 *mdh* deletion in the coordinates of the gene: frameshift codon, premature stop and protein length, against an intact *mdh* from an ST23 control |
 
 ## Environment variables
 

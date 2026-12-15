@@ -47,9 +47,11 @@ def ycoord(n):
     v=np.mean([ycoord(c) for c in n.ch]); ypos[id(n)]=v; return v
 ycoord(root)
 
-fig=plt.figure(figsize=(13.8,5.4))
-gs=GridSpec(1,3,width_ratios=[1.05,1.25,0.95],wspace=0.40)
-axT=fig.add_subplot(gs[0]); axH=fig.add_subplot(gs[1]); axS=fig.add_subplot(gs[2])
+# Sized for a 180 mm (7.2 in) journal column: the tree and the scatter share the
+# top row and the SNP matrix, which needs square cells, takes the row below.
+fig=plt.figure(figsize=(7.2,8.0))
+gs=GridSpec(2,2,height_ratios=[0.78,1.0],width_ratios=[1.0,1.0],hspace=0.34,wspace=0.42)
+axT=fig.add_subplot(gs[0,0]); axS=fig.add_subplot(gs[0,1]); axH=fig.add_subplot(gs[1,:])
 
 # ---------- A) phylogeny ----------
 segs=[]
@@ -76,12 +78,12 @@ for t in tips:
     x=depth(root,0.0,t)
     nm=LBL.get(t.name,t.name)
     isref = t.name=='Reference'
-    axT.text(x+xmax*0.015,ypos[id(t)],nm,va='center',fontsize=8.5,
+    axT.text(x+xmax*0.015,ypos[id(t)],nm,va='center',fontsize=7.0,
              style='italic' if isref else 'normal',
              color='#7F8C8D' if isref else '#C0392B',
              fontweight='normal' if isref else 'bold')
 axT.set_xlabel('SNPs (recombination-filtered)')
-axT.set_title('A   ST23 clonal group - Gubbins phylogeny',loc='left',fontweight='bold',fontsize=10)
+axT.set_title('A   ST23 group, Gubbins tree',loc='left',fontweight='bold',fontsize=10)
 axT.set_ylim(-0.8,len(tips)-0.2); axT.set_xlim(-xmax*0.02,xmax*1.32)
 axT.spines[['top','right','left']].set_visible(False); axT.set_yticks([])
 
@@ -94,16 +96,16 @@ order=[t.name for t in tips if t.name in hdr]
 M=np.array([[D[(a,b)] for b in order] for a in order],dtype=float)
 np.fill_diagonal(M,np.nan)
 im=axH.imshow(M,cmap='YlOrRd',vmin=0,vmax=np.nanmax(M))
-axH.set_xticks(range(len(order))); axH.set_xticklabels(order,rotation=90,fontsize=7.5)
-axH.set_yticks(range(len(order))); axH.set_yticklabels(order,fontsize=7.5)
+axH.set_xticks(range(len(order))); axH.set_xticklabels(order,rotation=90,fontsize=7.0)
+axH.set_yticks(range(len(order))); axH.set_yticklabels(order,fontsize=7.0)
 for i in range(len(order)):
     for j in range(len(order)):
         if i!=j:
             axH.text(j,i,int(M[i,j]),ha='center',va='center',fontsize=5.6,
                      color='white' if M[i,j]>np.nanmax(M)*0.6 else '#2C3E50')
-axH.set_title('B   Pairwise SNP distances within ST23',loc='left',fontweight='bold',fontsize=10)
+axH.set_title('B   Pairwise SNP distances within the ST23 group',loc='left',fontweight='bold',fontsize=10)
 cb=fig.colorbar(im,ax=axH,fraction=0.042,pad=0.02); cb.set_label('SNPs',fontsize=8); cb.ax.tick_params(labelsize=7)
-axH.text(0.0,-0.185,'Minimum pairwise distance = %d SNPs; no pair below the <=25-SNP\nthreshold commonly used to infer recent transmission.'%int(np.nanmin(M)),
+axH.text(0.0,-0.185,'Minimum pairwise distance = %d SNPs; no pair below the ≤25-SNP\nthreshold commonly used to infer recent transmission.'%int(np.nanmin(M)),
          transform=axH.transAxes,fontsize=7.4,color='#424949',va='top')
 
 fig.tight_layout(pad=1.2)
@@ -137,7 +139,7 @@ for _i,(xi,yi,a,b) in enumerate(_near):
 axS.set_xlabel('Days between collection',fontsize=8.5)
 axS.set_ylabel('Pairwise SNP distance',fontsize=8.5)
 axS.set_ylim(0,max(_y)*1.12); axS.set_xlim(-18,max(_x)*1.34)
-axS.set_title('C   SNP distance versus sampling interval',loc='left',fontweight='bold',fontsize=10)
+axS.set_title('C   SNP distance vs sampling interval',loc='left',fontweight='bold',fontsize=10)
 axS.spines[['top','right']].set_visible(False)
 axS.grid(ls=':',lw=0.5,alpha=0.5); axS.set_axisbelow(True)
 print(f'  panel C: {len(_x)} pairs from {len(_dated)} dated ST23 isolates; '

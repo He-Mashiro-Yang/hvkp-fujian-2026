@@ -23,8 +23,9 @@ vs  ={s:int(kl[s]['virulence_score']) for s in strains}
 amr ={s:len([g for g in rf[s] if not INTR.match(g)]) for s in strains}
 
 RED,BLUE,GREY='#C0392B','#2874A6','#AEB6BF'
-fig=plt.figure(figsize=(9.6,7.8))
-_gs=fig.add_gridspec(2,3,height_ratios=[1.0,0.92],hspace=0.50,wspace=0.30)
+# Sized for a 180 mm (7.2 in) journal column so the point sizes below are what the reader sees.
+fig=plt.figure(figsize=(7.2,8.4))
+_gs=fig.add_gridspec(2,3,height_ratios=[1.0,0.95],hspace=0.62,wspace=0.46)
 axA=fig.add_subplot(_gs[0,0]); axB=fig.add_subplot(_gs[0,1]); axE=fig.add_subplot(_gs[0,2])
 axD=fig.add_subplot(_gs[1,:])                               # virulence vs resistance, full width
 axC=axD.inset_axes([0,1.015,1,0.20],sharex=axD)             # marginal score histogram on top
@@ -67,9 +68,10 @@ for yi,v in zip(y,vals): axB.text(v+0.25,yi,str(v),va='center',fontsize=7)
 axB.set_xlim(0,max(vals)*1.18); axB.spines[['top','right']].set_visible(False)
 _out=sum(1 for s_ in strains if HVP[s_] and klo[s_] not in ('KL1','KL2'))
 _in=sum(1 for s_ in strains if not HVP[s_] and klo[s_] in ('KL1','KL2'))
-axB.text(0.985,0.30,f'{_out} hvKp-p isolates outside KL1/KL2;\n{_in} KL1/KL2 isolates are hvKp-p negative',
-         transform=axB.transAxes,ha='right',va='bottom',fontsize=6.8,color=RED)
-axB.text(0.985,0.46,'KL1/KL2 shown in bold',transform=axB.transAxes,ha='right',va='bottom',
+# The counts of hvKp-p isolates outside KL1/KL2, and of KL1/KL2 isolates that are
+# hvKp-p negative, are given in the caption; at this panel width an in-figure note
+# collides with the bars, so only the key to the bold labels is kept here.
+axB.text(0.985,0.06,'KL1/KL2 shown in bold',transform=axB.transAxes,ha='right',va='bottom',
          fontsize=6.4,color='#566573')
 
 # --- C) virulence score ---
@@ -143,8 +145,8 @@ _sy=100*sum(1 for s_ in strains if HVP[s_])/len(strains)
 axE.scatter([_sx],[_sy],marker='*',s=200,color=RED,zorder=5,edgecolors='white',linewidths=0.6)
 axE.annotate('This study',(_sx,_sy),xytext=(9,-3),textcoords='offset points',
              fontsize=6.8,color=RED,fontweight='bold')
-axE.set_xlabel('Public genomes, $\\geq$3 AMR genes (%)')
-axE.set_ylabel('Public genomes, hvKp-p (%)')
+axE.set_xlabel('$\\geq$3 AMR genes (%)')
+axE.set_ylabel('hvKp-p (%)')
 axE.set_xlim(-8,118); axE.set_ylim(-10,114)
 axE.spines[['top','right']].set_visible(False)
 axE.set_title('C   National context,\n     by lineage',

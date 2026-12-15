@@ -20,22 +20,24 @@ shell=stats['Shell genes']; cloud=stats['Cloud genes']; total=stats['Total genes
 # Rtab matrix
 rows=list(csv.reader(open(f'{P}/04_tree/panaroo/gene_presence_absence.Rtab'),delimiter='\t'))
 samples=rows[0][1:]
-mat=np.array([[int(v) for v in r[1:]] for r in rows[1:]],dtype=np.int8)   # genes x samples
+mat=np.array([[int(v) for v in r[1:]] for r in rows[1:]],dtype=np.int8)   # genes × samples
 per_strain=mat.sum(axis=0)
 freq=mat.sum(axis=1)
 
-fig=plt.figure(figsize=(14.5,8.9))
-_gs=fig.add_gridspec(2,3,hspace=0.42,wspace=0.26)
-axA=fig.add_subplot(_gs[0,0]); axB=fig.add_subplot(_gs[0,1]); axC=fig.add_subplot(_gs[0,2])
-axD=fig.add_subplot(_gs[1,0]); axE=fig.add_subplot(_gs[1,1:])
+# Sized for a 180 mm (7.2 in) journal column: three rows of two instead of two
+# rows of three, so the point sizes below are the sizes the reader actually sees.
+fig=plt.figure(figsize=(7.2,9.5))
+_gs=fig.add_gridspec(3,2,height_ratios=[1.0,1.0,1.05],hspace=0.50,wspace=0.40)
+axA=fig.add_subplot(_gs[0,0]); axB=fig.add_subplot(_gs[0,1]); axC=fig.add_subplot(_gs[1,0])
+axD=fig.add_subplot(_gs[1,1]); axE=fig.add_subplot(_gs[2,:])
 COL={'Core':'#C0392B','Soft core':'#E67E22','Shell':'#2874A6','Cloud':'#85929E'}
 
 # A) composition
-lab=['Core\n(>=99%)','Soft core\n(95-99%)','Shell\n(15-95%)','Cloud\n(<15%)']
+lab=['Core\n(≥99%)','Soft core\n(95-99%)','Shell\n(15-95%)','Cloud\n(<15%)']
 val=[core,soft,shell,cloud]; cols=list(COL.values())
 w,_,at=axA.pie(val,colors=cols,startangle=90,counterclock=False,
                wedgeprops=dict(width=0.42,edgecolor='white',linewidth=1.5),
-               autopct=lambda p:f'{p:.0f}%',pctdistance=0.79,
+               autopct=lambda p:f'{p:.0f}%' if p>=5 else '',pctdistance=0.79,
                textprops=dict(fontsize=7.5,color='white',fontweight='bold'))
 axA.text(0,0.08,f'{total:,}',ha='center',va='center',fontsize=15,fontweight='bold',color='#2C3E50')
 axA.text(0,-0.14,'gene clusters',ha='center',va='center',fontsize=8,color='#566573')

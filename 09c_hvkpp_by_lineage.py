@@ -12,7 +12,7 @@ Answers the questions the ST-level comparison (Figure S10) cannot:
 
 Run from the project root:  cd ~/CRKP && python3 scripts/09c_hvkpp_by_lineage.py
 Inputs : 30_lineage_panel/kleborate/*_output.txt, 09_public/lineage_panel_selected.tsv,
-         submission_package/Tables/Table1.tsv
+         26_投稿提交包/Tables/Table1.tsv
 Outputs: 08_tables/TableS21.tsv, 07_figures/FigureS11.{png,pdf}
 """
 import pathlib, re, sys, functools, numpy as np, pandas as pd
@@ -26,7 +26,7 @@ except ImportError:
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 KLEB = ROOT/'30_lineage_panel'/'kleborate'
 SEL  = ROOT/'09_public'/'lineage_panel_selected.tsv'
-LOC  = ROOT/'submission_package'/'Tables'/'Table1.tsv'
+LOC  = ROOT/'26_投稿提交包'/'Tables'/'Table1.tsv'
 FIGD = ROOT/'07_figures'; TABD = ROOT/'08_tables'
 FIGD.mkdir(exist_ok=True); TABD.mkdir(exist_ok=True)
 
@@ -69,7 +69,21 @@ print(f'\ntyped genomes: {len(kl)}')
 sel = pd.read_csv(SEL, sep='\t', dtype=str)[['genome_id', 'panel_ST', 'collection_year', 'isolation_source']]
 kl = kl.merge(sel, on='genome_id', how='left')
 
-present = lambda s: s.fillna('-').str.strip().ne('-') & s.fillna('-').str.strip().ne('')
+# A five-gene member is counted present unless Kleborate reports it as truncated
+# or at 0% of reference length; this is the rule applied to the study isolates
+# (Table 1) and it is applied identically to the public panel here.
+def _present_one(v):
+    v = '-' if v is None else str(v).strip()
+    if v in ('-', '', 'nan'):
+        return False
+    if 'truncat' in v.lower():
+        return False
+    m = re.search(r'-(\d+(?:\.\d+)?)%$', v)
+    if m and float(m.group(1)) == 0:
+        return False
+    return True
+
+present = lambda s: s.map(_present_one)
 kl['hv'] = (present(kl[need['iucA']]) & present(kl[need['iroB']]) & present(kl[need['peg344']])
             & present(kl[need['rmpA']]) & present(kl[need['rmpA2']]))
 kl['nARG'] = pd.to_numeric(kl[need['nARG']], errors='coerce').fillna(0)

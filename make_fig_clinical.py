@@ -19,12 +19,15 @@ num=lambda v: float(v) if str(v).replace('.','',1).replace('-','',1).isdigit() e
 t1=[r for r in csv.DictReader(open(f'{PK}/Tables/Table1.tsv'),delimiter='\t')]
 av=[r for r in t1 if r['Sex']!='Not available']
 hv=lambda r: r['hvKp-p*']=='Yes'
-ast=[r for r in csv.DictReader(open(f'{PK}/Supplementary_tables/TableS19.tsv'),delimiter='\t')]
+ast=[r for r in csv.DictReader(open(f'{PK}/Supplementary_tables/TableS6.tsv'),delimiter='\t')]
 
-fig=plt.figure(figsize=(16.2,8.8))
-gs=fig.add_gridspec(2,3,height_ratios=[0.80,1.20],width_ratios=[1.25,1,1],hspace=0.30,wspace=0.34)
-axA=fig.add_subplot(gs[0,0]); axB=fig.add_subplot(gs[0,1]); axD=fig.add_subplot(gs[0,2])
-axC=fig.add_subplot(gs[1,0:2]); axE=fig.add_subplot(gs[1,2])
+# Laid out for a 180 mm (7.2 in) journal column: narrow and tall, so that the
+# point sizes below are the sizes the reader actually sees.
+fig=plt.figure(figsize=(6.7,9.0))
+gs=fig.add_gridspec(3,2,height_ratios=[1.00,1.00,1.45],hspace=0.52,wspace=0.42)
+axA=fig.add_subplot(gs[0,0]); axB=fig.add_subplot(gs[0,1])
+axD=fig.add_subplot(gs[1,0]); axE=fig.add_subplot(gs[1,1])
+axC=fig.add_subplot(gs[2,0:2])
 
 # ---- A : specimen type x hvKp-p ----
 ct=collections.Counter(r['Specimen'] for r in av)
@@ -40,7 +43,7 @@ for y,(a,b) in enumerate(zip(h,n)):
     if b: axA.text(a+b/2,y,str(b),ha='center',va='center',fontsize=6.8,color='#2C3E50')
 axA.set_yticks(pos); axA.set_yticklabels([(s+'  ◆' if s in ster else s) for s in sp],fontsize=7.4)
 axA.set_xlabel('No. of isolates',fontsize=8); axA.set_xlim(0,16)
-axA.set_title('A',loc='left',fontweight='bold',fontsize=12,x=-0.33,y=1.02)
+axA.set_title('A',loc='left',fontweight='bold',fontsize=12,x=-0.42,y=1.03)
 axA.text(0.5,1.02,f'Specimen type ({len(av)} isolates with clinical records)',transform=axA.transAxes,
          ha='center',va='bottom',fontsize=7.4,color='#566573')
 axA.text(0.99,0.03,'◆ normally sterile site',transform=axA.transAxes,ha='right',fontsize=6.4,color='#566573')
@@ -64,7 +67,7 @@ for k,(lab,f) in enumerate(tests):
     axB.text(k,top+0.8,f'P = {pv:.2f}',ha='center',fontsize=6.9,color='#566573')
 axB.set_xticks(xs); axB.set_xticklabels([t[0] for t in tests],fontsize=7.6)
 axB.set_ylabel('% of isolates',fontsize=8); axB.set_ylim(0,88)
-axB.set_title('B',loc='left',fontweight='bold',fontsize=12,x=-0.17,y=1.02)
+axB.set_title('B',loc='left',fontweight='bold',fontsize=12,x=-0.20,y=1.03)
 axB.text(0.5,1.02,'Stability across two windows 13 months apart',transform=axB.transAxes,
          ha='center',va='bottom',fontsize=7.4,color='#566573')
 axB.legend(frameon=False,fontsize=6.9,loc='upper left',handlelength=1.0)
@@ -82,7 +85,7 @@ axD.axvline(3,color=EC,lw=1.0,ls=(0,(4,2)))
 axD.text(3.25,0.56,'hospital day 3\n(NHSN threshold)',fontsize=6.5,color=EC,va='top')
 axD.set_xscale('log'); axD.set_xlim(1,160); axD.set_ylim(-0.75,0.75); axD.set_yticks([])
 axD.set_xlabel('Hospital day at isolation (log scale)',fontsize=8)
-axD.set_title('D',loc='left',fontweight='bold',fontsize=12,x=-0.10,y=1.02)
+axD.set_title('D',loc='left',fontweight='bold',fontsize=12,x=-0.20,y=1.03)
 allv=[d for _,d,_ in hd]
 axD.text(0.5,1.02,f'All {len(allv)} datable isolates were hospital-onset (median day {int(np.median(allv))})',
          transform=axD.transAxes,ha='center',va='bottom',fontsize=7.4,color='#566573')
@@ -101,16 +104,16 @@ CARB={'Imipenem','Meropenem','Ertapenem'}
 pos=np.arange(len(rec))
 cols=['#148F77' if d in CARB else ('#A93226' if p>=50 else BLU) for d,_,_,p in rec]
 axC.barh(pos,[r[3] for r in rec],color=cols,edgecolor=EC,lw=0.4,height=0.70)
-for y,(d,ns,t,p_) in enumerate(rec): axC.text(p_+1.4,y,f'{ns}/{t}',va='center',fontsize=5.9,color='#2C3E50')
+for y,(d,ns,t,p_) in enumerate(rec): axC.text(p_+1.4,y,f'{ns}/{t}',va='center',fontsize=6.6,color='#2C3E50')
 axC.set_yticks(pos)
-_l=axC.set_yticklabels([r[0] for r in rec],fontsize=6.3)
+_l=axC.set_yticklabels([r[0] for r in rec],fontsize=6.9)
 for _t,_r in zip(_l,rec):
     if _r[0] in CARB: _t.set_color(GRN); _t.set_fontweight('bold')
 for _y,_r in enumerate(rec):
     if _r[0] in CARB: axC.plot([0],[_y],marker='|',ms=7,mew=1.6,color=GRN,clip_on=False)
 axC.set_xlabel('% non-susceptible (R, I or SDD)',fontsize=8); axC.set_xlim(0,118); axC.set_xticks([0,25,50,75,100])
-axC.set_title('C',loc='left',fontweight='bold',fontsize=12,x=-0.155,y=1.02)
-axC.text(0.5,1.02,'Antimicrobial susceptibility (33 isolates, Table S19)',transform=axC.transAxes,
+axC.set_title('C',loc='left',fontweight='bold',fontsize=12,x=-0.20,y=1.02)
+axC.text(0.5,1.02,'Antimicrobial susceptibility (33 isolates, Table S6)',transform=axC.transAxes,
          ha='center',va='bottom',fontsize=7.4,color='#566573')
 axC.text(0.985,0.05,'carbapenems (green): 0% non-susceptible',transform=axC.transAxes,
          ha='right',fontsize=6.5,color=GRN)
@@ -134,13 +137,13 @@ for k,(lab,f) in enumerate(pairs):
     axE.text(k,top+1.2,f'P = {pv:.3f}',ha='center',fontsize=6.9,
              color='#A93226' if pv<0.05 else '#566573')
 axE.set_xticks(range(len(pairs))); axE.set_xticklabels([p[0] for p in pairs],fontsize=7.2)
-axE.set_ylabel('% of isolates',fontsize=8); axE.set_ylim(0,98); axE.set_yticks([0,20,40,60,80])
+axE.set_ylabel('% of isolates',fontsize=8); axE.set_ylim(0,112); axE.set_yticks([0,20,40,60,80])
 axE.set_title('E',loc='left',fontweight='bold',fontsize=12,x=-0.21,y=1.02)
 axE.text(0.5,1.02,'Isolation orders tracked resistance, not virulence',transform=axE.transAxes,
          ha='center',va='bottom',fontsize=7.4,color='#566573')
-axE.legend(frameon=False,fontsize=6.7,loc='upper right',handlelength=1.0)
+axE.legend(frameon=False,fontsize=6.7,loc='upper left',handlelength=1.0)
 axE.spines[['top','right']].set_visible(False)
-axE.text(0.5,-0.185,'Isolation orders were concurrent with the admission; the record does not\n'
+axE.text(0.5,-0.30,'Isolation orders were concurrent with the admission; the record does not\n'
                    'establish that an order was issued in response to this isolate.',
          transform=axE.transAxes,ha='center',va='top',fontsize=6.3,color='#566573')
 

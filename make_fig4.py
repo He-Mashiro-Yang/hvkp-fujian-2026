@@ -36,9 +36,18 @@ def lin(v):
     m=re.search(r'([0-9]+[A-Z]?)',head)
     return (m.group(1) if m else '?', veh, tr)
 
-def pct(v):
+def pct(v, present_is_full=False):
+    """Percentage of reference length Kleborate reports, or None if it reports none.
+    A carried-but-unquantified allele (e.g. 'rmpA2_8*') must not be read as 100%.
+    For peg-344 Kleborate writes a bare 'present' when the gene is intact, so that
+    one value does mean full length: callers pass present_is_full=True."""
     m=re.search(r'([0-9.]+)%',v or '')
-    return float(m.group(1)) if m else (100.0 if (v or '-') not in('-','') else None)
+    if m: return float(m.group(1))
+    if present_is_full and (v or '').strip().lower()=='present': return 100.0
+    return None
+
+carried = lambda v: (v or '-').strip() not in ('-','')
+trunc_flag = lambda v: ('*' in (v or '')) or ('truncat' in (v or '').lower())
 
 def hasrep(s):
     v=str(pf.get(s,{}).get('repB_KLEB_VIR','')).strip()
@@ -49,13 +58,15 @@ PAL={'1':'#C0392B','2':'#E67E22','2A':'#D4AC0D','3':'#2E86C1','4':'#8E44AD','9':
      '10':'#2980B9','12':'#7F8C8D','17':'#A93226','19':'#117A65'}
 GREY='#EAEDED'
 
-fig=plt.figure(figsize=(15.2,9.4))
-gs=fig.add_gridspec(2,3,height_ratios=[1.95,1],width_ratios=[1.15,1,1],hspace=0.30,wspace=0.30)
+# Sized for a 180 mm (7.2 in) journal column: panel A keeps the full width, B and
+# C share the middle row and D takes the bottom, so the point sizes below hold.
+fig=plt.figure(figsize=(7.2,9.6))
+gs=fig.add_gridspec(3,2,height_ratios=[2.35,1.0,0.95],hspace=0.52,wspace=0.34)
 
 # ---------------- Panel A : lineage-resolved locus matrix ----------------
 axA=fig.add_subplot(gs[0,:])
-COLS=[('iuc','Aerobactin\n$iuc$'),('iro','Salmochelin\n$iro$'),('ybt','Yersiniabactin\n$ybt$'),
-      ('clb','Colibactin\n$clb$'),('rmp','Capsule reg.\n$rmp$'),('rmpA2','$rmpA2$'),
+COLS=[('iuc','$iuc$'),('iro','$iro$'),('ybt','$ybt$'),
+      ('clb','$clb$'),('rmp','$rmp$'),('rmpA2','$rmpA2$'),
       ('peg344','$peg$-344'),('vir','KpVP-1\nreplicon')]
 for i,s in enumerate(order):
     y=NA7-1-i if s!='A7' else -1.6
@@ -68,12 +79,20 @@ for i,s in enumerate(order):
         elif key=='clb':
             if CLB(s): fc='#2E86C1'; txt='+'
         elif key=='rmpA2':
-            p=pct(r['rmpA2'])
-            if p is not None:
-                fc='#148F77' if p>=90 else '#A2D9CE'; txt=f'{p:.0f}'
+            v=r['rmpA2']
+            if carried(v):
+                p=pct(v)
+                if p is not None:
+                    fc='#148F77' if p>=90 else '#A2D9CE'; txt=f'{p:.0f}'
+                else:
+                    fc='#A2D9CE'; hatch='///'          # truncated, length not reported
         elif key=='peg344':
             v=r['peg344']
-            if v not in ('-',''): fc='#148F77' if 'present' in v else '#A2D9CE'; txt='+'
+            if carried(v):
+                if trunc_flag(v):
+                    fc='#A2D9CE'; hatch='///'          # truncated: scored absent in Table 1
+                else:
+                    fc='#148F77'; txt='+'
         elif key=='vir':
             if hasrep(s): fc='#884EA0'; txt='+'
         axA.add_patch(Rectangle((j,y-0.42),0.86,0.84,fc=fc,ec=ec,lw=0.5,hatch=hatch))
@@ -81,7 +100,7 @@ for i,s in enumerate(order):
                          color='white' if fc not in (GREY,'#A2D9CE') else '#2C3E50')
     _lab=f'{s} | {r["ST"]} | {r["K_locus"]}'
     if s=='A7': _lab+='  |  $K.\\ quasipneumoniae$'
-    axA.text(-0.25,y,_lab,ha='right',va='center',fontsize=6.4)
+    axA.text(-0.25,y,_lab,ha='right',va='center',fontsize=6.0)
 axA.axhline(-0.75,color='#34495E',lw=0.7,ls=(0,(4,2)))
 axA.set_xlim(-4.0,len(COLS)+0.1); axA.set_ylim(-2.4,NA7+0.9)
 axA.set_xticks([j+0.43 for j in range(len(COLS))])
@@ -92,10 +111,14 @@ axA.tick_params(axis='x',length=0)
 axA.set_title('A',loc='left',fontweight='bold',fontsize=12,x=-0.045,y=1.045)
 hs=[Rectangle((0,0),1,1,fc=PAL[k],ec='#AEB6BF',lw=.5) for k in ('1','2','2A','3','4','9')]
 hs+=[Rectangle((0,0),1,1,fc='#5D6D7E',ec='#AEB6BF',lw=.5),
+     Rectangle((0,0),1,1,fc='#148F77',ec='#AEB6BF',lw=.5),
+     Rectangle((0,0),1,1,fc='#A2D9CE',ec='#AEB6BF',lw=.5),
      Rectangle((0,0),1,1,fc='#95A5A6',ec='#AEB6BF',lw=.5,hatch='///'),
      Rectangle((0,0),1,1,fc=GREY,ec='#AEB6BF',lw=.5)]
-axA.legend(hs,['lineage 1','2','2A','3','4','9','other lineage','truncated / partial','absent'],
-           loc='upper left',bbox_to_anchor=(0.012,-0.02),ncol=9,frameon=False,fontsize=6.9,
+axA.legend(hs,['lineage 1','2','2A','3','4','9','other lineage',
+               '$\\geq$90% of reference length','<90% of reference length',
+               'truncated / partial','absent'],
+           loc='upper left',bbox_to_anchor=(0.012,-0.02),ncol=6,frameon=False,fontsize=6.9,
            handlelength=1.0,columnspacing=1.0,handletextpad=0.4)
 
 # ---------------- Panel B : ybt lineage / ICE composition ----------------
@@ -112,7 +135,7 @@ bars=axB.bar(range(len(keys)),val,color=cols,edgecolor='#34495E',linewidth=0.5,w
 for b,v in zip(bars,val): axB.text(b.get_x()+b.get_width()/2,v+0.08,str(v),ha='center',fontsize=6.6)
 axB.set_xticks(range(len(keys))); axB.set_xticklabels(lab,fontsize=6.0,rotation=38,ha='right',rotation_mode='anchor')
 axB.set_ylabel('No. of isolates',fontsize=8); axB.set_ylim(0,max(val)*1.22)
-axB.set_title('B',loc='left',fontweight='bold',fontsize=12,x=-0.16,y=1.03)
+axB.set_title('B',loc='left',fontweight='bold',fontsize=12,x=-0.20,y=1.03)
 axB.text(0.5,1.03,f'{len(keys)} distinct $ybt$ lineage / ICE combinations in {sum(val)} carriers',
          transform=axB.transAxes,ha='center',va='bottom',fontsize=7.0,color='#566573')
 axB.spines['top'].set_visible(False); axB.spines['right'].set_visible(False)
@@ -137,25 +160,25 @@ for x,g in enumerate(groups):          # name the singleton lineages directly
                  fontsize=6.4,color='#A93226' if 'A10' in mem else '#566573')
 axC.set_xticks(pos_); axC.set_xticklabels(glab,fontsize=7.2)
 axC.set_ylabel('No. of isolates',fontsize=8); axC.set_ylim(0,29)
-axC.set_title('C',loc='left',fontweight='bold',fontsize=12,x=-0.16,y=1.03)
+axC.set_title('C',loc='left',fontweight='bold',fontsize=12,x=-0.20,y=1.03)
 axC.text(0.5,1.03,'All 26 $iuc$ 1 isolates carry the KpVP-1 replicon',
          transform=axC.transAxes,ha='center',va='bottom',fontsize=7.0,color='#566573')
 axC.legend(frameon=False,fontsize=6.8,loc='upper right',handlelength=1.0)
 axC.spines['top'].set_visible(False); axC.spines['right'].set_visible(False)
 
 # ---------------- Panel D : rmpA2 / peg-344 integrity ----------------
-axD=fig.add_subplot(gs[1,2])
+axD=fig.add_subplot(gs[2,:])
 r2=sorted([pct(kl[s]['rmpA2']) for s in order if pct(kl[s]['rmpA2']) is not None])
-pg=sorted([pct(kl[s]['peg344']) for s in order if pct(kl[s]['peg344']) is not None])
-axD.scatter(range(len(r2)),r2,s=20,color='#148F77',edgecolor='#0E6655',lw=0.4,label=f'$rmpA2$ (n={len(r2)})',zorder=3)
+pg=sorted([pct(kl[s]['peg344'],True) for s in order if pct(kl[s]['peg344'],True) is not None])
+axD.scatter(range(len(r2)),r2,s=20,color='#148F77',edgecolor='#0E6655',lw=0.4,label=f'$rmpA2$ (n={len(r2)} of 26 with a reported length)',zorder=3)
 axD.scatter(range(len(pg)),pg,s=20,marker='s',color='#884EA0',edgecolor='#5B2C6F',lw=0.4,label=f'$peg$-344 (n={len(pg)})',zorder=3)
 axD.axhline(90,color='#C0392B',lw=0.8,ls=(0,(4,2)))
 axD.text(0.02,0.695,'90% of reference length',transform=axD.transAxes,ha='left',va='top',
          fontsize=6.3,color='#C0392B')
 axD.set_xlabel('Carriers, ranked',fontsize=8); axD.set_ylabel('% of reference gene length',fontsize=8)
 axD.set_ylim(35,107); axD.set_xlim(-1,max(len(r2),len(pg)))
-axD.set_title('D',loc='left',fontweight='bold',fontsize=12,x=-0.17,y=1.03)
-axD.text(0.5,1.03,'$rmpA2$ is truncated in every carrier; $peg$-344 is intact',
+axD.set_title('D',loc='left',fontweight='bold',fontsize=12,x=-0.055,y=1.03)
+axD.text(0.5,1.03,'$rmpA2$ truncated in all 26 carriers; $peg$-344 near full length',
          transform=axD.transAxes,ha='center',va='bottom',fontsize=7.0,color='#566573')
 axD.legend(frameon=False,fontsize=6.8,loc='center right',handlelength=1.0)
 axD.spines['top'].set_visible(False); axD.spines['right'].set_visible(False)

@@ -142,12 +142,17 @@ ax.legend(handles=leg,loc='center left',bbox_to_anchor=(0.46,0.12),frameon=False
 # ===== Panel B: nearest-neighbour distances =====
 ax2=fig.add_subplot(gs[1])
 ys=range(len(rows))[::-1]
-labels=[r[0] for r in rows]
+labels=[('A53 (ST1265)' if r[0]=='A53' else r[0]) for r in rows]
 for y,(nm,dp,pn,dl) in zip(ys,rows):
     ax2.plot([dp,dl],[y,y],color='#D5D8DC',lw=1.0,zorder=1)
     ax2.plot([dp],[y],'o',ms=4.6,mfc='#2874A6',mec='white',mew=0.5,zorder=3)
     ax2.plot([dl],[y],'o',ms=4.6,mfc='#C0392B',mec='white',mew=0.5,zorder=3)
 ax2.set_yticks(list(ys)); ax2.set_yticklabels(labels,fontsize=6.8)
+# A53 is ST1265, not ST23: set it off from the 13 ST23-group isolates, as A7 is in Figure 3A
+_i53=[i for i,r in enumerate(rows) if r[0]=='A53']
+if _i53:
+    _y53=list(ys)[_i53[0]]
+    ax2.axhline(_y53+0.5,color='#34495E',lw=0.7,ls=(0,(4,2)),zorder=0)
 ax2.set_xscale('log')
 ax2.set_xlabel('Patristic distance to nearest neighbour (substitutions/site, log scale)',fontsize=7.5)
 ax2.tick_params(axis='x',labelsize=7)
@@ -156,9 +161,9 @@ ax2.grid(axis='x',ls=':',lw=0.5,color='#D5D8DC',zorder=0)
 ax2.set_axisbelow(True)
 ax2.legend(handles=[Line2D([],[],marker='o',ls='',ms=4.6,mfc='#2874A6',mec='white',label='Nearest public Chinese genome'),
                     Line2D([],[],marker='o',ls='',ms=4.6,mfc='#C0392B',mec='white',label='Nearest other study isolate')],
-           loc='lower right',frameon=False,fontsize=6.8,handletextpad=0.35,labelspacing=0.3)
+           loc='upper right',frameon=False,fontsize=6.8,handletextpad=0.35,labelspacing=0.3)
 ax2.text(-0.055,1.0,'B',transform=ax2.transAxes,fontsize=12,fontweight='bold',va='bottom',ha='left')
 
-fig.savefig(f'{OUT}/Figure6_national_ST23_context.pdf')
-fig.savefig(f'{OUT}/Figure6_national_ST23_context.png',dpi=400)
+fig.savefig(f'{OUT}/Figure6_national_ST23_context.pdf',bbox_inches='tight')
+fig.savefig(f'{OUT}/Figure6_national_ST23_context.png',dpi=400,bbox_inches='tight')
 print('OK  tips in panel A:',n,' local:',sum(1 for o in order if o.startswith('LOCAL')))

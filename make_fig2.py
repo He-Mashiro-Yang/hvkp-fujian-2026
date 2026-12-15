@@ -47,8 +47,11 @@ amr={s:len([g for g in rf[s] if not INTR.match(g)]) for s in order}
 AMAX=max(amr.values())
 
 # ---------- canvas ----------
-fig=plt.figure(figsize=(13.6,9.0))
-gs=GridSpec(2,2,width_ratios=[1.0,1.5],height_ratios=[1,0.17],wspace=0.02,hspace=0.04)
+# Sized for a 180 mm (7.2 in) journal column. The tree and its annotation tracks
+# have to stay side by side, so the canvas is narrowed and kept tall: the row
+# pitch is unchanged and the point sizes below are what the reader sees.
+fig=plt.figure(figsize=(6.6,9.0))
+gs=GridSpec(2,2,width_ratios=[1.0,1.45],height_ratios=[1,0.24],wspace=0.02,hspace=0.04)
 axT=fig.add_subplot(gs[0,0]); axA=fig.add_subplot(gs[0,1],sharey=axT); axL=fig.add_subplot(gs[1,:])
 axL.axis('off')
 
@@ -76,7 +79,7 @@ bdots(root)
 for t in tips:
     x,y=pos[id(t)]
     axT.text(xmax*1.04,y,f'{t.name} | {kl[t.name]["ST"]} | {kl[t.name]["K_type"]}',
-             va='center',fontsize=7.6,color='#1C2833')
+             va='center',fontsize=7.0,color='#1C2833')
 sb=0.001
 axT.plot([0,sb],[-2.0,-2.0],color='#2C3E50',lw=1.4)
 axT.text(sb/2,-2.9,'0.001 subs/site',ha='center',fontsize=7)
@@ -96,7 +99,7 @@ for t in tips:
     cell(axA,x_kl,y,PKL.get(kl[s]['K_locus'],GREY))
     v=int(kl[s]['virulence_score'])
     cell(axA,x_vs,y,VSC[v],ec='#85929E')
-    axA.text(x_vs+CW/2,y,str(v),ha='center',va='center',fontsize=6,
+    axA.text(x_vs+CW/2,y,str(v),ha='center',va='center',fontsize=6.4,
              color='white' if v==5 else '#2C3E50')
     _hv = HVP.get(s,False)
     cell(axA,x_hv,y,'#C0392B' if _hv else '#ECF0F1',ec='#85929E')
@@ -113,7 +116,7 @@ for t in tips:
                     edgecolors='#AEB6BF',linewidths=0.6,zorder=4)
     if amr[s]>0:
         axA.add_patch(Rectangle((x_amr,y-0.34),amr[s]/AMAX*6.0,0.68,facecolor='#1F618D',edgecolor='none'))
-        axA.text(x_amr+amr[s]/AMAX*6.0+0.12,y,str(amr[s]),va='center',fontsize=6,color='#1F618D')
+        axA.text(x_amr+amr[s]/AMAX*6.0+0.12,y,str(amr[s]),va='center',fontsize=6.4,color='#1F618D')
 for lbl,xc in [('ST',x_st+CW/2),('K locus',x_kl+CW/2),('Vir. score',x_vs+CW/2),('hvKp-p',x_hv+CW/2)]:
     axA.text(xc,n-0.1,lbl,rotation=90,ha='center',va='bottom',fontsize=7.4)
 for i,(nm,_,_) in enumerate(LOCI):
@@ -123,7 +126,7 @@ for i,g in enumerate(REPS):
 axA.text(x_amr+3.0,n-0.1,'Acquired AMR genes',rotation=90,ha='center',va='bottom',fontsize=7.4)
 for gx in (0,5,10,15,20):
     axA.plot([x_amr+gx/AMAX*6.0]*2,[-0.6,n-0.6],color='#D5DBDB',lw=0.5,zorder=0)
-    axA.text(x_amr+gx/AMAX*6.0,-1.2,str(gx),ha='center',fontsize=6,color='#7F8C8D')
+    axA.text(x_amr+gx/AMAX*6.0,-1.2,str(gx),ha='center',fontsize=6.4,color='#7F8C8D')
 axA.set_xlim(-0.3,W); axA.axis('off')
 
 # --- legend ---
@@ -133,15 +136,15 @@ def leg(ax,x,title,items,shape='s',ncol=1,size=7):
                  frameon=False,fontsize=size,ncol=ncol,handletextpad=0.4,columnspacing=1.0)
     l_.get_title().set_fontsize(size+0.5); l_.get_title().set_fontweight('bold')
     ax.add_artist(l_)
-leg(axL,0.00,'ST',[(k,v) for k,v in PST.items()]+[('Other (15)',GREY)],ncol=3)
-leg(axL,0.21,'K locus',[(k,v) for k,v in PKL.items()]+[('Other (7)',GREY)],ncol=3)
-leg(axL,0.44,'Virulence score',[(str(k),v) for k,v in VSC.items()],ncol=5)
+leg(axL,0.00,'ST',[(k,v) for k,v in PST.items()]+[('Other (15)',GREY)],ncol=2)
+leg(axL,0.21,'K locus',[(k,v) for k,v in PKL.items()]+[('Other (7)',GREY)],ncol=2)
+leg(axL,0.42,'Virulence score',[(str(k),v) for k,v in VSC.items()],ncol=3)
 h=[Line2D([],[],marker='o',ls='',ms=7,color='#2C3E50',label=str(b),
           markersize=2.5+(b-70)/30*7.5) for b in (70,80,90,100)]
-l2=axL.legend(handles=h,title='UFBoot support',loc='upper left',bbox_to_anchor=(0.62,1.0),
+l2=axL.legend(handles=h,title='UFBoot support',loc='upper left',bbox_to_anchor=(0.68,1.0),
               frameon=False,fontsize=7,ncol=4,handletextpad=0.4,columnspacing=0.9)
 l2.get_title().set_fontsize(7.5); l2.get_title().set_fontweight('bold'); axL.add_artist(l2)
-axL.text(0.62,0.30,'Filled circle / square = present;  open = absent',fontsize=7,color='#566573',
+axL.text(0.68,0.18,'Filled circle / square = present;  open = absent',fontsize=7,color='#566573',
          transform=axL.transAxes)
 
 fig.subplots_adjust(left=0.02,right=0.995,top=0.965,bottom=0.01)
