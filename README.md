@@ -16,16 +16,16 @@ python3 scripts/make_fig1.py
 
 | Tool | Version used | Where it is needed |
 |---|---|---|
-| Shovill | 1.1.0 | assembly (run outside these scripts) |
-| Bakta | 1.9.x | annotation (run outside these scripts) |
+| Shovill | 1.1.0, with the SKESA 2.5.1 assembler | assembly (run outside these scripts) |
+| Bakta | 1.12.2 | annotation (run outside these scripts) |
 | Kleborate | **3.3.0b1** | `06h`, `06j`, `08c`, `09b` |
 | Kaptive | bundled with Kleborate | as above |
 | snippy / snippy-core | 4.6.0 | `04`, `07` |
-| Gubbins | 3.x | `04`, `07` |
-| IQ-TREE | 2.x | `05` |
+| Gubbins | 3.4 | `04`, `07` |
+| IQ-TREE | 3.1.4 | `05` |
 | Parsnp | 1.5.3 | `06d` |
 | Mash | 2.3 | `06f`, `06i` |
-| Panaroo | 1.3.x | pan-genome (run outside these scripts) |
+| Panaroo | 1.8.1 | pan-genome (run outside these scripts) |
 | Python | >= 3.10, with numpy, pandas, scipy, matplotlib, biopython | all `make_*.py`, `08b`, `09a`, `09c` |
 
 The Kleborate version matters: `09b` refuses to run unless `kleborate --version` reports 3.3.0b1,
